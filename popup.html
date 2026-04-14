@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-Tweet Deleter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X-Tweet Deleter</h1>
+      <p class="subtitle">Очистите свой профиль безопасно</p>
+    </header>
+
+    <main>
+      <div class="options">
+        <label class="checkbox-container">
+          <input type="checkbox" id="delete-tweets" checked>
+          <span class="checkmark"></span>
+          Твиты и Репосты
+        </label>
+        <label class="checkbox-container">
+          <input type="checkbox" id="delete-likes">
+          <span class="checkmark"></span>
+          Лайки
+        </label>
+      </div>
+
+      <div class="settings">
+        <label for="speed">Скорость удаления:</label>
+        <select id="speed">
+          <option value="safe">Безопасно (5-10 сек)</option>
+          <option value="normal" selected>Нормально (2-5 сек)</option>
+          <option value="fast">Быстро (1-2 сек)</option>
+        </select>
+      </div>
+
+      <div class="status-panel">
+        <div id="status-text">Готов к работе</div>
+        <div class="progress-bar">
+          <div id="progress-fill"></div>
+        </div>
+        <div id="stats">Удалено: 0</div>
+      </div>
+
+      <button id="start-btn" class="primary-btn">Запустить</button>
+    </main>
+
+    <footer>
+      <p>Перед запуском откройте вкладку x.com</p>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
