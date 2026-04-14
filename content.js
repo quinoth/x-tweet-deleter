@@ -2,7 +2,7 @@
 
 let state = {
   isRunning: false,
-  config: { tweets: true, likes: true, speed: 'normal' },
+  config: { tweets: true, replies: false, likes: true, speed: 'normal' },
   stage: 'idle',
   stats: { deleted: 0, errors: 0 }
 };
@@ -117,13 +117,43 @@ async function runBot() {
     
     if (!state.isRunning) return;
 
-    if (state.config.likes) {
+    if (state.config.replies) {
+      state.stage = 'replies';
+      await saveState();
+      window.location.href = `/${username}/with_replies`;
+      return;
+    } else if (state.config.likes) {
       state.stage = 'likes';
       await saveState();
       window.location.href = `/${username}/likes`;
       return;
     } else {
       updateStatus('Готово! Твиты и репосты удалены.');
+      stopBot();
+      return;
+    }
+  }
+
+  // ФАЗА 1.5: Ответы
+  if (state.stage === 'replies') {
+    const targetUrl = `/${username}/with_replies`;
+    if (window.location.pathname.toLowerCase() !== targetUrl.toLowerCase()) {
+      updateStatus('Переходим в раздел ответов...');
+      window.location.href = targetUrl;
+      return;
+    }
+
+    await processTimeline('replies', username);
+
+    if (!state.isRunning) return;
+
+    if (state.config.likes) {
+      state.stage = 'likes';
+      await saveState();
+      window.location.href = `/${username}/likes`;
+      return;
+    } else {
+      updateStatus('Готово! Ответы удалены.');
       stopBot();
       return;
     }
@@ -150,7 +180,13 @@ async function runBot() {
 async function processTimeline(mode, username) {
   let consecutiveEmptyScrolls = 0;
   
-  updateStatus(mode === 'tweets' ? 'Удаляем твиты и репосты...' : 'Снимаем лайки...');
+  if (mode === 'tweets') {
+    updateStatus('Удаляем твиты и репосты...');
+  } else if (mode === 'replies') {
+    updateStatus('Удаляем ответы...');
+  } else if (mode === 'likes') {
+    updateStatus('Снимаем лайки...');
+  }
 
   while (state.isRunning) {
     // Получаем список всех видимых твитов
@@ -184,7 +220,7 @@ async function processTimeline(mode, username) {
           await sleep(getRandomDelay());
         }
       } 
-      else if (mode === 'tweets') {
+      else if (mode === 'tweets' || mode === 'replies') {
         let actionTaken = false;
 
         // 1. Проверяем, это РЕПОСТ? Если да — отменяем.
@@ -211,7 +247,7 @@ async function processTimeline(mode, username) {
 
         if (actionTaken) continue; // Переходим к следующему
 
-        // 2. Проверяем, это ВАШ СОБСТВЕННЫЙ ТВИТ?
+        // 2. Проверяем, это ВАШ СОБСТВЕННЫЙ ТВИТ/ОТВЕТ?
         const userNameDiv = article.querySelector('[data-testid="User-Name"]');
         const isOwnTweet = userNameDiv && userNameDiv.innerHTML.toLowerCase().includes(`href="/${username.toLowerCase()}"`);
         
@@ -233,7 +269,7 @@ async function processTimeline(mode, username) {
             }
 
             if (deleteBtn) {
-              updateStatus('Удаляем ваш твит...');
+              updateStatus(mode === 'replies' ? 'Удаляем ваш ответ...' : 'Удаляем ваш твит...');
               deleteBtn.click();
               await sleep(1000);
               

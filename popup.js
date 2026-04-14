@@ -6,6 +6,7 @@ const progressFill = document.getElementById('progress-fill');
 const statsDiv = document.getElementById('stats');
 
 const deleteTweetsCb = document.getElementById('delete-tweets');
+const deleteRepliesCb = document.getElementById('delete-replies');
 const deleteLikesCb = document.getElementById('delete-likes');
 const speedSelect = document.getElementById('speed');
 
@@ -34,11 +35,12 @@ startBtn.addEventListener('click', async () => {
 
   const config = {
     tweets: deleteTweetsCb.checked,
+    replies: deleteRepliesCb.checked,
     likes: deleteLikesCb.checked,
     speed: speedSelect.value
   };
 
-  if (!config.tweets && !config.likes) {
+  if (!config.tweets && !config.replies && !config.likes) {
     alert('Выберите хотя бы один пункт для удаления');
     return;
   }
@@ -46,7 +48,7 @@ startBtn.addEventListener('click', async () => {
   const initialState = {
     isRunning: true,
     config: config,
-    stage: config.tweets ? 'tweets' : 'likes',
+    stage: config.tweets ? 'tweets' : (config.replies ? 'replies' : 'likes'),
     stats: { deleted: 0, errors: 0 }
   };
 
